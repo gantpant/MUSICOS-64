@@ -5,6 +5,7 @@
 #include "cat_photo.hpp"
 #include "cat_photo2.hpp"
 #include "cat_photo3.hpp"
+#include  "convertor/cotic.hpp"
 
 // Set the base revision to 6, this is recommended as this is the latest
 // base revision described by the Limine boot protocol specification.
@@ -163,7 +164,44 @@ void draw_photo(
         }
     }
 }
+void draw_photo_new(
+    limine_framebuffer* fb,
+    const uint32_t* photo,
+    uint64_t photo_width,
+    uint64_t photo_height,
+    uint64_t screen_x,
+    uint64_t screen_y
+) {
+    if (fb == nullptr || fb->address == nullptr)
+        return;
 
+    if (fb->bpp != 32)
+        return;
+
+    if (screen_x >= fb->width || screen_y >= fb->height)
+        return;
+
+    for (uint64_t y = 0; y < photo_height; y++) {
+        for (uint64_t x = 0; x < photo_width; x++) {
+
+            uint64_t px = screen_x + x;
+            uint64_t py = screen_y + y;
+
+            if (px >= fb->width || py >= fb->height)
+                continue;
+
+            uint64_t index = y * photo_width + x;
+
+            uint32_t color = photo[index];
+
+            uint8_t red   = (color >> 16) & 0xFF;
+            uint8_t green = (color >> 8) & 0xFF;
+            uint8_t blue  = color & 0xFF;
+
+            draw_pixel(fb, px, py, red, green, blue);
+        }
+    }
+}
 
 void draw_cat(
     limine_framebuffer* fb,
@@ -1549,7 +1587,7 @@ void execute_command(limine_framebuffer* fb){
         cursor_x = 0;
     }
     else if (command_buffer[0] == 'G' && command_buffer[1] == 'A' && command_buffer[2] == 'M' && command_buffer[3] == 'E' && command_buffer[4] == ' ' && command_buffer[5] == '1' && command_buffer[6] == '\0'){
-
+        draw_photo_new(fb, embedded_images_cotic::cotic_pixels, embedded_images_cotic::cotic_width, embedded_images_cotic::cotic_height, 100, 100);
     }
     else if (command_buffer[0] == 'W' && command_buffer[1] == 'E' && command_buffer[2] == 'B' && command_buffer[3] == ' ' && command_buffer[4] == 'I' && command_buffer[5] == 'N' && command_buffer[6] == 'F' && command_buffer[7] == 'O' && command_buffer[8] == '\0'){
         draw_text(fb, "WEB SITE MINI LETER GANTPANT.GITHUB.IO/MUSICOS-64/", 2);   
