@@ -5,12 +5,11 @@
 #include "cat_photo.hpp"
 #include "cat_photo2.hpp"
 #include "cat_photo3.hpp"
-#include  "convertor/cotic.hpp"
-
+#include "convertor/cotic.hpp"
+#include "link.h"
 // Set the base revision to 6, this is recommended as this is the latest
 // base revision described by the Limine boot protocol specification.
 // See specification for further info.
-
 namespace {
 
 __attribute__((used, section(".limine_requests")))
@@ -79,19 +78,18 @@ extern void (*__ctors_end[])();
 
 // Halt and catch fire function.
 namespace {
-
-void hcf() {
-    for (;;) {
+    void hcf() {
+        for (;;) {
 #if defined (__x86_64__)
-        asm ("hlt");
+            asm ("hlt");
 #elif defined (__aarch64__) || defined (__riscv)
-        asm ("wfi");
+            asm ("wfi");
 #elif defined (__loongarch64)
-        asm ("idle 0");
+            asm ("idle 0");
 #endif
+        }
     }
 }
-
 // Scale an 8-bit colour channel value to the size the framebuffer gives the
 // channel and move it into place within a pixel.
 std::uint32_t fb_channel(std::uint8_t value, std::uint8_t mask_size, std::uint8_t mask_shift) {
@@ -202,6 +200,8 @@ void draw_photo_new(
         }
     }
 }
+
+
 
 void draw_cat(
     limine_framebuffer* fb,
@@ -595,9 +595,9 @@ case '/': { static const char *g[]= {"00001","00010","00010","00100","00100","01
 }
 uint64_t cursor_x = 0;
 uint64_t cursor_y = 0;
-uint8_t background_red = 48;
-uint8_t background_green = 48;
-uint8_t background_blue = 48;
+uint8_t background_red = 0;
+uint8_t background_green = 0;
+uint8_t background_blue = 0;
 char command_buffer[128];
 uint64_t input_len = 0;
 const char* os_version = "0.2.4\n";
@@ -2132,7 +2132,6 @@ void keyboard_poll(limine_framebuffer* fb) {
 }
 
 
-
 void kernel_init(limine_framebuffer* fb) {
     if (fb == nullptr) {
         return;
@@ -2159,7 +2158,7 @@ void kernel_init(limine_framebuffer* fb) {
     draw_text(fb, "MUSICOOS\n64",4);
 
     clear_screen(fb, 1);
-
+    draw_dekstop(fb);
 }
 
 
@@ -2184,7 +2183,7 @@ void fb_pattern(limine_framebuffer *fb) {
     }
 }
 
-}
+
 
 // The following will be our kernel's entry point.
 // If renaming kmain() to something else, make sure to change the
@@ -2223,41 +2222,40 @@ extern "C" void kmain() {
     // We're done, just hang...
     if (framebuffer_request.response != nullptr &&
     framebuffer_request.response->framebuffer_count > 0) {
-    limine_framebuffer* fb =
-        framebuffer_request.response->framebuffers[0];
+        limine_framebuffer* fb =
+            framebuffer_request.response->framebuffers[0];
 
-    while (true) {
-        char buffer[12];
-        second = bcd_to_decimal(get_second());
-        minute = bcd_to_decimal(get_minute());
-        hour = bcd_to_decimal(get_hour());
-        day = bcd_to_decimal(get_day());
-        month = bcd_to_decimal(get_month());
-        year = bcd_to_decimal(get_year());
-        draw_rect(fb, 500, 0, 800, 28, background_red,background_green,background_blue);
-        number_to_string(second, buffer);
-        draw_text_location(fb, buffer, 4, 500, 0);
-        number_to_string(minute, buffer);
-        draw_text_location(fb, buffer, 4, 644,0);
-        number_to_string(hour, buffer);
-        draw_text_location(fb, buffer, 4, 788, 0);
-        number_to_string(day, buffer);
-        draw_text_location(fb, buffer, 4,932, 0);
-        number_to_string(month, buffer);
-        draw_text_location(fb, buffer, 4, 1076,0);
-        number_to_string(year, buffer);
-        draw_text_location(fb, buffer, 4, 1220,0);
-        keyboard_poll(fb);
-        if (second == 0) {
-            time_work_kostul = 0;
-        }
-        if (time_work_kostul != second) {
-            time_work_kostul += 1;
-            time_work += 1;
+        while (true) {
+            char buffer[12];
+            second = bcd_to_decimal(get_second());
+            minute = bcd_to_decimal(get_minute());
+            hour = bcd_to_decimal(get_hour());
+            day = bcd_to_decimal(get_day());
+            month = bcd_to_decimal(get_month());
+            year = bcd_to_decimal(get_year());
+            draw_rect(fb, 500, 0, 800, 28, background_red,background_green,background_blue);
+            number_to_string(second, buffer);
+            draw_text_location(fb, buffer, 4, 500, 0);
+            number_to_string(minute, buffer);
+            draw_text_location(fb, buffer, 4, 644,0);
+            number_to_string(hour, buffer);
+            draw_text_location(fb, buffer, 4, 788, 0);
+            number_to_string(day, buffer);
+            draw_text_location(fb, buffer, 4,932, 0);
+            number_to_string(month, buffer);
+            draw_text_location(fb, buffer, 4, 1076,0);
+            number_to_string(year, buffer);
+            draw_text_location(fb, buffer, 4, 1220,0);
+            keyboard_poll(fb);
+            if (second == 0) {
+                time_work_kostul = 0;
+            }
+            if (time_work_kostul != second) {
+                time_work_kostul += 1;
+                time_work += 1;
+            }
         }
     }
-}
 
-hcf();
+    hcf();
 }
-
