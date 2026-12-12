@@ -6,6 +6,7 @@
 #include "cat_photo2.hpp"
 #include "cat_photo3.hpp"
 #include "convertor/cotic.hpp"
+#include "convertor/cursor.hpp"
 #include "link.h"
 // Set the base revision to 6, this is recommended as this is the latest
 // base revision described by the Limine boot protocol specification.
@@ -629,6 +630,12 @@ uint64_t r_8 = 2;
 uint64_t r_9 = 2;
 uint64_t r_10 = 2;
 
+uint64_t cursor_mouse_x = 0;
+uint64_t cursor_mouse_y = 0;
+
+bool cursor_mode = false;
+bool lkm_click = false;
+bool pkm_click = false;
 
 void draw_rect(limine_framebuffer* fb,
                uint64_t x, uint64_t y,
@@ -1075,7 +1082,20 @@ uint64_t random(uint64_t min, uint64_t max) {
     }
     return number;
 }
-
+template <typename Func, typename... Args>
+void create_buton_lkm(limine_framebuffer* fb,uint64_t x,uint64_t y, uint64_t x_ir,uint64_t y_ir, uint64_t red, uint64_t green, uint64_t blue,Func func, Args... args) {
+    draw_rect(fb, x, y ,x_ir, y_ir, red, green, blue);
+    if (cursor_mouse_x > x && cursor_mouse_x < cursor_mouse_x + x_ir && cursor_mouse_y > y && cursor_mouse_y < y + y_ir && lkm_click) {
+        func(args...);
+    }
+}
+template <typename Func, typename... Args>
+void create_buton_pkm(limine_framebuffer* fb,uint64_t x,uint64_t y, uint64_t x_ir,uint64_t y_ir, uint64_t red, uint64_t green, uint64_t blue,Func func, Args... args) {
+    draw_rect(fb, x, y ,x_ir, y_ir, red, green, blue);
+    if (cursor_mouse_x > x && cursor_mouse_x < cursor_mouse_x + x_ir && cursor_mouse_y > y && cursor_mouse_y < y + y_ir && pkm_click) {
+        func(args...);
+    }
+}
 
 void execute_command(limine_framebuffer* fb){
     uint64_t scale = 2;
@@ -2085,7 +2105,7 @@ void keyboard_poll(limine_framebuffer* fb) {
     if (code & 0x80) return;
 
     // Enter
-    if (code == 0x1C) {
+    if (code == 0x1C && !cursor_mode) {
         cursor_x = 0;
         cursor_y += 7 * scale;
         execute_command(fb);
@@ -2104,11 +2124,46 @@ void keyboard_poll(limine_framebuffer* fb) {
         }
         return;
     }
-
+    if (code == 0x43) {
+        if (cursor_mode) {
+            cursor_mode = false;
+        }
+        else {
+            cursor_mode = true;
+        }
+    }
 
     char ch = scancode_to_char(code);
+    if (cursor_mode) {
+        if (ch == 's' || ch == 'S') {
+            cursor_mouse_y += 3;
+            draw_rect(fb, cursor_mouse_x, cursor_mouse_y - 40, 40, 40, 0,0,0);
+        }
+        else if (ch == 'w' || ch == 'W') {
+            cursor_mouse_y -= 3;
+            draw_rect(fb, cursor_mouse_x, cursor_mouse_y + 40, 40, 40, 0,0,0);
+        }
+        else if (ch == 'a' || ch == 'A') {
+            cursor_mouse_x -= 3;
+            draw_rect(fb, cursor_mouse_x + 40, cursor_mouse_y, 40, 40, 0,0,0);
+        }
+        else if (ch == 'd' || ch == 'D') {
+            cursor_mouse_x += 3;
+            draw_rect(fb, cursor_mouse_x - 40, cursor_mouse_y , 40, 40, 0,0,0);
+        }
+        //tab лкм
+        else if (code == 0x0F) {
+            lkm_click = true;
+        }
+        //enter пкм
+        else if (code == 0x1C) {
+            pkm_click = true;
+        }
+    }
 
-    if (ch != '\0') {
+
+
+    if (ch != '\0' && !cursor_mode) {
         command_buffer[input_len] = ch;
         input_len += 1;        
         draw_char(fb, cursor_x, cursor_y, ch, 2);
@@ -2246,6 +2301,9 @@ extern "C" void kmain() {
             draw_text_location(fb, buffer, 4, 1076,0);
             number_to_string(year, buffer);
             draw_text_location(fb, buffer, 4, 1220,0);
+            if (cursor_mode) {
+                draw_photo_new(fb, embedded_images_cursor::cursor_pixels, embedded_images_cursor::cursor_width, embedded_images_cursor::cursor_height, cursor_mouse_x, cursor_mouse_y);
+            }
             keyboard_poll(fb);
             if (second == 0) {
                 time_work_kostul = 0;
@@ -2253,6 +2311,12 @@ extern "C" void kmain() {
             if (time_work_kostul != second) {
                 time_work_kostul += 1;
                 time_work += 1;
+
+
+            create_buton_lkm(fb, 400, 300, 100, 100, 255, 0,0, execute_command, fb);
+            create_buton_pkm(fb, 800, 400, 50, 50, 0, 0, 255, draw_photo_new, fb, embedded_images_cotic::cotic_pixels, embedded_images_cotic::cotic_width ,embedded_images_cotic::cotic_height, 2, 2);
+            lkm_click = false;
+            pkm_click = false;
             }
         }
     }
