@@ -2258,7 +2258,7 @@ void kernel_init(limine_framebuffer* fb) {
 
     clear_screen(fb, 1);
     draw_dekstop(fb);
-
+    draw_empty_rect(fb, 10, 10, 80, 90, 0,255,0,3);
 }
 
 

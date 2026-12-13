@@ -25,5 +25,8 @@ void draw_char_color(limine_framebuffer* fb, uint64_t x, uint64_t y, char symbol
 void draw_char(limine_framebuffer* fb, uint64_t x, uint64_t y, char symbol, uint64_t scale);
 uint64_t convert_cord_x(uint64_t window_x, uint64_t window_x_ir, uint64_t x);
 uint64_t convert_cord_y(uint64_t window_y, uint64_t window_y_ir, uint64_t y);
-
+void draw_pixel(limine_framebuffer* fb,
+                uint64_t x, uint64_t y,
+                uint8_t red, uint8_t green, uint8_t blue);
+void draw_empty_rect(limine_framebuffer* fb, uint64_t x, uint64_t y, uint64_t width, uint64_t height, uint8_t red, uint8_t green, uint8_t blue, uint64_t scale);
 
