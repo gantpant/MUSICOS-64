@@ -1,5 +1,6 @@
 #pragma once
-
+#include <cstdint>
+#include <cstddef>
 #include <limine.h>
 
 void draw_dekstop(limine_framebuffer* fb);
@@ -11,3 +12,18 @@ void draw_photo_new(
     uint64_t screen_x,
     uint64_t screen_y
 );
+void draw_text(limine_framebuffer* fb, const char* text, uint64_t scale);
+void draw_rect(limine_framebuffer* fb,
+               uint64_t x, uint64_t y,
+               uint64_t width, uint64_t height,
+               uint8_t red, uint8_t green, uint8_t blue);
+
+void draw_text_location(limine_framebuffer* fb, const char* text, uint64_t scale, uint64_t cursor_x, uint64_t cursor_y);
+void draw_text_location_color(limine_framebuffer* fb, const char* text, uint64_t scale, uint64_t cursor_x, uint64_t cursor_y, uint64_t red, uint64_t green, uint64_t blue);
+void draw_window(limine_framebuffer* fb, uint64_t x, uint64_t y, uint64_t x_ir, uint64_t y_ir, uint64_t red, uint64_t green, uint64_t blue, const char *name);
+void draw_char_color(limine_framebuffer* fb, uint64_t x, uint64_t y, char symbol, uint64_t scale, uint64_t red, uint64_t green, uint64_t blue);
+void draw_char(limine_framebuffer* fb, uint64_t x, uint64_t y, char symbol, uint64_t scale);
+uint64_t convert_cord_x(uint64_t window_x, uint64_t window_x_ir, uint64_t x);
+uint64_t convert_cord_y(uint64_t window_y, uint64_t window_y_ir, uint64_t y);
+
+

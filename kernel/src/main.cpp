@@ -662,6 +662,22 @@ void draw_char(limine_framebuffer* fb, uint64_t x, uint64_t y, char symbol, uint
         }
     }
 }
+
+void draw_char_color(limine_framebuffer* fb, uint64_t x, uint64_t y, char symbol, uint64_t scale, uint64_t red, uint64_t green, uint64_t blue) {
+    for (int row = 0; row <7; row++) {
+        const char* pixels = get_char_row(symbol, row);
+        for (int col = 0;col <5; col++) {
+            if (pixels[col] == '1') {
+                for (uint64_t sy = 0; sy < scale; sy++) {
+                    for (uint64_t sx =0; sx< scale; sx++) {
+                        draw_pixel(fb,x+col * scale +sx,y+row * scale +sy,red,green,blue);
+                    }
+                }
+            }
+        }
+    }
+}
+
 void draw_char_ukr(limine_framebuffer* fb, uint64_t x, uint64_t y, char symbol, uint64_t scale) {
     for (int row = 0; row <7; row++) {
         const char* pixels = get_ukrain(symbol, row);
@@ -726,6 +742,32 @@ void draw_text_location(limine_framebuffer* fb, const char* text, uint64_t scale
     }
     
 }
+
+void draw_text_location_color(limine_framebuffer* fb, const char* text, uint64_t scale, uint64_t cursor_x, uint64_t cursor_y, uint64_t red, uint64_t green, uint64_t blue) {
+    int let = 0;
+    uint64_t x_start = cursor_x;
+    for (int i = 0; text[i] !='\0'; i++) {
+        let += 1;
+    }
+    for (int i =0; i < let; i++) {
+        if (text[i] == '\n') {
+            cursor_x = x_start;
+        }
+        if (text[i] == '\0') {
+            cursor_x = x_start;
+        }
+        if (cursor_x + 5 * scale > fb->width) {
+            cursor_x = x_start;
+        }
+        if (text[i] != '\n') {
+            draw_char_color(fb, cursor_x, cursor_y,text[i],scale, red, green, blue);
+            cursor_x += 5 * scale + 1 * scale;
+        }
+    }
+
+}
+
+
 void draw_text_ukr(limine_framebuffer* fb, const char* text, uint64_t scale) {
     int let = 0;
     uint64_t x_start = cursor_x;
@@ -1096,6 +1138,8 @@ void create_buton_pkm(limine_framebuffer* fb,uint64_t x,uint64_t y, uint64_t x_i
         func(args...);
     }
 }
+
+
 
 void execute_command(limine_framebuffer* fb){
     uint64_t scale = 2;
@@ -2214,6 +2258,7 @@ void kernel_init(limine_framebuffer* fb) {
 
     clear_screen(fb, 1);
     draw_dekstop(fb);
+
 }
 
 
@@ -2315,6 +2360,7 @@ extern "C" void kmain() {
 
             create_buton_lkm(fb, 400, 300, 100, 100, 255, 0,0, execute_command, fb);
             create_buton_pkm(fb, 800, 400, 50, 50, 0, 0, 255, draw_photo_new, fb, embedded_images_cotic::cotic_pixels, embedded_images_cotic::cotic_width ,embedded_images_cotic::cotic_height, 2, 2);
+            draw_window(fb, 3,100, 500, 500, 255,255,255, "TEST");
             lkm_click = false;
             pkm_click = false;
             }
