@@ -19,10 +19,10 @@ uint64_t convert_cord_x(uint64_t window_x, uint64_t window_x_ir, uint64_t x) {
 }
 
 uint64_t convert_cord_y(uint64_t window_y, uint64_t window_y_ir, uint64_t y) {
-    if (window_y + y > window_y_ir) {
+    if (window_y + 50 + y > window_y_ir) {
         return window_y;
     }
     else {
-        return window_y + y;
+        return window_y + 50 + y;
     }
 }

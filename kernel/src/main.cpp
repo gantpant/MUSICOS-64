@@ -8,6 +8,7 @@
 #include "convertor/cotic.hpp"
 #include "convertor/cursor.hpp"
 #include "link.h"
+#include  "convertor/terminal_logo.hpp"
 // Set the base revision to 6, this is recommended as this is the latest
 // base revision described by the Limine boot protocol specification.
 // See specification for further info.
@@ -1127,18 +1128,34 @@ uint64_t random(uint64_t min, uint64_t max) {
 template <typename Func, typename... Args>
 void create_buton_lkm(limine_framebuffer* fb,uint64_t x,uint64_t y, uint64_t x_ir,uint64_t y_ir, uint64_t red, uint64_t green, uint64_t blue,Func func, Args... args) {
     draw_rect(fb, x, y ,x_ir, y_ir, red, green, blue);
-    if (cursor_mouse_x > x && cursor_mouse_x < cursor_mouse_x + x_ir && cursor_mouse_y > y && cursor_mouse_y < y + y_ir && lkm_click) {
+    if (cursor_mouse_x > x && cursor_mouse_x < x + x_ir && cursor_mouse_y > y && cursor_mouse_y < y + y_ir && lkm_click) {
         func(args...);
     }
 }
 template <typename Func, typename... Args>
 void create_buton_pkm(limine_framebuffer* fb,uint64_t x,uint64_t y, uint64_t x_ir,uint64_t y_ir, uint64_t red, uint64_t green, uint64_t blue,Func func, Args... args) {
     draw_rect(fb, x, y ,x_ir, y_ir, red, green, blue);
-    if (cursor_mouse_x > x && cursor_mouse_x < cursor_mouse_x + x_ir && cursor_mouse_y > y && cursor_mouse_y < y + y_ir && pkm_click) {
+    if (cursor_mouse_x > x && cursor_mouse_x < x + x_ir && cursor_mouse_y > y && cursor_mouse_y < y + y_ir && pkm_click) {
         func(args...);
     }
 }
 
+template <typename Func, typename... Args>
+void create_buton_pkm_image(limine_framebuffer* fb,const uint32_t *image,uint64_t x,uint64_t y, uint64_t x_ir,uint64_t y_ir,Func func, Args... args) {
+    draw_photo_new(fb, image, x_ir, y_ir, x, y);
+    if (cursor_mouse_x > x && cursor_mouse_x < x + x_ir && cursor_mouse_y > y && cursor_mouse_y < y + y_ir && pkm_click) {
+        func(args...);
+    }
+}
+
+
+template <typename Func, typename... Args>
+void create_buton_lkm_image(limine_framebuffer* fb,const uint32_t *image,uint64_t x,uint64_t y, uint64_t x_ir,uint64_t y_ir,Func func, Args... args) {
+    draw_photo_new(fb, image, x_ir, y_ir, x, y);
+    if (cursor_mouse_x > x && cursor_mouse_x < x + x_ir && cursor_mouse_y > y && cursor_mouse_y < y + y_ir && lkm_click) {
+        func(args...);
+    }
+}
 
 
 void execute_command(limine_framebuffer* fb){
@@ -2126,6 +2143,27 @@ void execute_command(limine_framebuffer* fb){
     command_buffer_clear();
 }
 
+void (*current_action)(limine_framebuffer *) = nullptr;
+
+void (*text_processing)(limine_framebuffer *) = nullptr;
+
+void program_restart(limine_framebuffer *fb) {
+    if (current_action != nullptr) {
+        current_action(fb); // Передаємо аргументи далі
+    }
+}
+
+void text_processing_call(limine_framebuffer *fb) {
+    if (text_processing != nullptr) {
+        text_processing(fb);
+    }
+}
+
+uint64_t max_cursor_x = 40;
+uint64_t cursor_x_start_keyboard = 0;
+uint64_t cursor_y_start_keyboard = 0;
+uint64_t max_cursor_y = 0;
+
 
 void keyboard_poll(limine_framebuffer* fb) {
     uint64_t scale = 2;
@@ -2150,9 +2188,9 @@ void keyboard_poll(limine_framebuffer* fb) {
 
     // Enter
     if (code == 0x1C && !cursor_mode) {
-        cursor_x = 0;
+        cursor_x = cursor_x_start_keyboard;
         cursor_y += 7 * scale;
-        execute_command(fb);
+        text_processing_call(fb);
         input_len = 0;
         return;
     }
@@ -2208,14 +2246,18 @@ void keyboard_poll(limine_framebuffer* fb) {
 
 
     if (ch != '\0' && !cursor_mode) {
+
         command_buffer[input_len] = ch;
         input_len += 1;        
         draw_char(fb, cursor_x, cursor_y, ch, 2);
         cursor_x += 5 * scale + 1 * scale;
 
-        if (cursor_x + 20 > fb->width) {
-            cursor_x = 0;
+        if (cursor_x + 20 > max_cursor_x) {
+            cursor_x = cursor_x_start_keyboard;
             cursor_y += 7 * scale + 1 * scale;
+        }
+        if (cursor_y > max_cursor_y) {
+            program_restart(fb);
         }
     }
     r_10 +=1;
@@ -2258,7 +2300,6 @@ void kernel_init(limine_framebuffer* fb) {
 
     clear_screen(fb, 1);
     draw_dekstop(fb);
-    draw_empty_rect(fb, 10, 10, 80, 90, 0,255,0,3);
 }
 
 
@@ -2346,6 +2387,7 @@ extern "C" void kmain() {
             draw_text_location(fb, buffer, 4, 1076,0);
             number_to_string(year, buffer);
             draw_text_location(fb, buffer, 4, 1220,0);
+            create_buton_lkm_image(fb, embedded_images_term_logo::term_logo_pixels, 100, 100, embedded_images_term_logo::term_logo_width, embedded_images_term_logo::term_logo_height, init_terminal_program, fb);
             if (cursor_mode) {
                 draw_photo_new(fb, embedded_images_cursor::cursor_pixels, embedded_images_cursor::cursor_width, embedded_images_cursor::cursor_height, cursor_mouse_x, cursor_mouse_y);
             }
@@ -2357,10 +2399,6 @@ extern "C" void kmain() {
                 time_work_kostul += 1;
                 time_work += 1;
 
-
-            create_buton_lkm(fb, 400, 300, 100, 100, 255, 0,0, execute_command, fb);
-            create_buton_pkm(fb, 800, 400, 50, 50, 0, 0, 255, draw_photo_new, fb, embedded_images_cotic::cotic_pixels, embedded_images_cotic::cotic_width ,embedded_images_cotic::cotic_height, 2, 2);
-            draw_window(fb, 3,100, 500, 500, 255,255,255, "TEST");
             lkm_click = false;
             pkm_click = false;
             }

@@ -29,4 +29,20 @@ void draw_pixel(limine_framebuffer* fb,
                 uint64_t x, uint64_t y,
                 uint8_t red, uint8_t green, uint8_t blue);
 void draw_empty_rect(limine_framebuffer* fb, uint64_t x, uint64_t y, uint64_t width, uint64_t height, uint8_t red, uint8_t green, uint8_t blue, uint64_t scale);
+extern uint64_t cursor_x;
+extern uint64_t cursor_y;
+void init_terminal_program(limine_framebuffer* fb);
+extern uint8_t text_red;
+extern uint8_t text_green;
+extern uint8_t text_blue;
+extern uint64_t cursor_x_start_keyboard;
+extern uint64_t max_cursor_x;
+extern uint64_t max_cursor_y;
+extern uint64_t cursor_y_start_keyboard;
+extern void (*current_action)(limine_framebuffer *);
+extern uint8_t background_red;
+extern uint8_t background_green;
+extern uint8_t background_blue;
+extern void (*text_processing)(limine_framebuffer *);
+void execute_command(limine_framebuffer* fb);
 
