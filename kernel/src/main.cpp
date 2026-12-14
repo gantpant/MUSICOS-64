@@ -515,6 +515,32 @@ case 'Z': {
     };
     return g[row];
 }
+case 'a': { static const char *g[] = {"00000", "00000", "01110", "00001", "01111", "10001", "01111"}; return g[row]; }
+case 'b': { static const char *g[] = {"10000", "10000", "10110", "11001", "10001", "10001", "11110"}; return g[row]; }
+case 'c': { static const char *g[] = {"00000", "00000", "01111", "10000", "10000", "10000", "01111"}; return g[row]; }
+case 'd': { static const char *g[] = {"00001", "00001", "01101", "10011", "10001", "10001", "01111"}; return g[row]; }
+case 'e': { static const char *g[] = {"00000", "00000", "01110", "10001", "11111", "10000", "01110"}; return g[row]; }
+case 'f': { static const char *g[] = {"00110", "01001", "01000", "11100", "01000", "01000", "01000"}; return g[row]; }
+case 'g': { static const char *g[] = {"00000", "01111", "10001", "10001", "01111", "00001", "01110"}; return g[row]; }
+case 'h': { static const char *g[] = {"10000", "10000", "10110", "11001", "10001", "10001", "10001"}; return g[row]; }
+case 'i': { static const char *g[] = {"00100", "00000", "01100", "00100", "00100", "00100", "01110"}; return g[row]; }
+case 'j': { static const char *g[] = {"00010", "00000", "00110", "00010", "00010", "10010", "01100"}; return g[row]; }
+case 'k': { static const char *g[] = {"10000", "10000", "10010", "10100", "11000", "10100", "10010"}; return g[row]; }
+case 'l': { static const char *g[] = {"01100", "00100", "00100", "00100", "00100", "00100", "01110"}; return g[row]; }
+case 'm': { static const char *g[] = {"00000", "00000", "11010", "10101", "10101", "10101", "10101"}; return g[row]; }
+case 'n': { static const char *g[] = {"00000", "00000", "10110", "11001", "10001", "10001", "10001"}; return g[row]; }
+case 'o': { static const char *g[] = {"00000", "00000", "01110", "10001", "10001", "10001", "01110"}; return g[row]; }
+case 'p': { static const char *g[] = {"00000", "11110", "10001", "10001", "11110", "10000", "10000"}; return g[row]; }
+case 'q': { static const char *g[] = {"00000", "01111", "10001", "10001", "01111", "00001", "00001"}; return g[row]; }
+case 'r': { static const char *g[] = {"00000", "00000", "10110", "11001", "10000", "10000", "10000"}; return g[row]; }
+case 's': { static const char *g[] = {"00000", "00000", "01111", "10000", "01110", "00001", "11110"}; return g[row]; }
+case 't': { static const char *g[] = {"01000", "01000", "11100", "01000", "01000", "01001", "00110"}; return g[row]; }
+case 'u': { static const char *g[] = {"00000", "00000", "10001", "10001", "10001", "10011", "01101"}; return g[row]; }
+case 'v': { static const char *g[] = {"00000", "00000", "10001", "10001", "10001", "01010", "00100"}; return g[row]; }
+case 'w': { static const char *g[] = {"00000", "00000", "10001", "10001", "10101", "10101", "01010"}; return g[row]; }
+case 'x': { static const char *g[] = {"00000", "00000", "10001", "01010", "00100", "01010", "10001"}; return g[row]; }
+case 'y': { static const char *g[] = {"00000", "10001", "10001", "01111", "00001", "10001", "01110"}; return g[row]; }
+case 'z': { static const char *g[] = {"00000", "00000", "11111", "00010", "00100", "01000", "11111"}; return g[row]; }
 case '0': {
     static const char *g[] = {
         "01110", "10001", "10011", "10101",
@@ -1139,24 +1165,6 @@ void create_buton_pkm(limine_framebuffer* fb,uint64_t x,uint64_t y, uint64_t x_i
         func(args...);
     }
 }
-
-template <typename Func, typename... Args>
-void create_buton_pkm_image(limine_framebuffer* fb,const uint32_t *image,uint64_t x,uint64_t y, uint64_t x_ir,uint64_t y_ir,Func func, Args... args) {
-    draw_photo_new(fb, image, x_ir, y_ir, x, y);
-    if (cursor_mouse_x > x && cursor_mouse_x < x + x_ir && cursor_mouse_y > y && cursor_mouse_y < y + y_ir && pkm_click) {
-        func(args...);
-    }
-}
-
-
-template <typename Func, typename... Args>
-void create_buton_lkm_image(limine_framebuffer* fb,const uint32_t *image,uint64_t x,uint64_t y, uint64_t x_ir,uint64_t y_ir,Func func, Args... args) {
-    draw_photo_new(fb, image, x_ir, y_ir, x, y);
-    if (cursor_mouse_x > x && cursor_mouse_x < x + x_ir && cursor_mouse_y > y && cursor_mouse_y < y + y_ir && lkm_click) {
-        func(args...);
-    }
-}
-
 
 void execute_command(limine_framebuffer* fb){
     uint64_t scale = 2;
@@ -2374,24 +2382,25 @@ extern "C" void kmain() {
             day = bcd_to_decimal(get_day());
             month = bcd_to_decimal(get_month());
             year = bcd_to_decimal(get_year());
-            draw_rect(fb, 500, 0, 800, 28, background_red,background_green,background_blue);
+            draw_rect(fb, 0, 0, 800, 28, background_red,background_green,background_blue);
             number_to_string(second, buffer);
-            draw_text_location(fb, buffer, 4, 500, 0);
+            draw_text_location(fb, buffer, 4, 0, 0);
             number_to_string(minute, buffer);
-            draw_text_location(fb, buffer, 4, 644,0);
+            draw_text_location(fb, buffer, 4, 55,0);
             number_to_string(hour, buffer);
-            draw_text_location(fb, buffer, 4, 788, 0);
+            draw_text_location(fb, buffer, 4, 120, 0);
             number_to_string(day, buffer);
-            draw_text_location(fb, buffer, 4,932, 0);
+            draw_text_location(fb, buffer, 4,180, 0);
             number_to_string(month, buffer);
-            draw_text_location(fb, buffer, 4, 1076,0);
+            draw_text_location(fb, buffer, 4, 220,0);
             number_to_string(year, buffer);
-            draw_text_location(fb, buffer, 4, 1220,0);
-            create_buton_lkm_image(fb, embedded_images_term_logo::term_logo_pixels, 100, 100, embedded_images_term_logo::term_logo_width, embedded_images_term_logo::term_logo_height, init_terminal_program, fb);
+            draw_text_location(fb, buffer, 4, 280,0);
+            create_buton_lkm_image(fb, embedded_images_term_logo::term_logo_pixels, 10, 640, embedded_images_term_logo::term_logo_width, embedded_images_term_logo::term_logo_height, init_terminal_program, fb);
             if (cursor_mode) {
                 draw_photo_new(fb, embedded_images_cursor::cursor_pixels, embedded_images_cursor::cursor_width, embedded_images_cursor::cursor_height, cursor_mouse_x, cursor_mouse_y);
             }
             keyboard_poll(fb);
+            handle_window_click(fb);
             if (second == 0) {
                 time_work_kostul = 0;
             }
