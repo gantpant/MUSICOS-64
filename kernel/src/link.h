@@ -45,4 +45,26 @@ extern uint8_t background_green;
 extern uint8_t background_blue;
 extern void (*text_processing)(limine_framebuffer *);
 void execute_command(limine_framebuffer* fb);
+void handle_window_click(limine_framebuffer* fb);
+extern uint64_t cursor_mouse_x;
+extern uint64_t cursor_mouse_y;
+extern bool lkm_click;
+extern bool pkm_click;
+
+template <typename Func, typename... Args>
+void create_buton_lkm_image(limine_framebuffer* fb, const uint32_t* image, uint64_t x, uint64_t y, uint64_t x_ir, uint64_t y_ir, Func func, Args... args) {
+    draw_photo_new(fb, image, x_ir, y_ir, x, y);
+    if (cursor_mouse_x > x && cursor_mouse_x < x + x_ir && cursor_mouse_y > y && cursor_mouse_y < y + y_ir && lkm_click) {
+        func(args...);
+    }
+}
+
+template <typename Func, typename... Args>
+void create_buton_pkm_image(limine_framebuffer* fb, const uint32_t* image, uint64_t x, uint64_t y, uint64_t x_ir, uint64_t y_ir, Func func, Args... args) {
+    draw_photo_new(fb, image, x_ir, y_ir, x, y);
+    if (cursor_mouse_x > x && cursor_mouse_x < x + x_ir && cursor_mouse_y > y && cursor_mouse_y < y + y_ir && pkm_click) {
+        func(args...);
+    }
+}
+
 
